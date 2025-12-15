@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Διαχρονικό Μουσείο Λάρισας</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: #333;
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* Splash Screen */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 1s ease;
+        }
+        
+        .splash-content {
+            text-align: center;
+            color: white;
+            padding: 2rem;
+        }
+        
+        .splash-title {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 2s ease;
+        }
+        
+        .splash-subtitle {
+            font-size: 1.8rem;
+            opacity: 0.9;
+            animation: fadeIn 2.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .presentation-container {
+            width: 100%;
+            min-height: 100vh;
+            position: relative;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        
+        .presentation-container.show {
+            opacity: 1;
+        }
+        
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            z-index: 1;
+            padding: 1rem;
+            pointer-events: none;
+        }
+        
+        .slide.active {
+            opacity: 1;
+            z-index: 2;
+            pointer-events: auto;
+        }
+        
+        .slide-content {
+            max-width: 1200px;
+            width: 90%;
+            max-height: 85vh;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border: 2px solid #1a237e;
+            scroll-behavior: smooth;
+        }
+        
+        /* Custom scrollbar for slide content */
+        .slide-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .slide-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .slide-content::-webkit-scrollbar-thumb {
+            background: #1a237e;
+            border-radius: 4px;
+        }
+        
+        .slide-content::-webkit-scrollbar-thumb:hover {
+            background: #0d47a1;
+        }
+        
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #1a237e;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+        
+        .title-slide .slide-content {
+            background: linear-gradient(135deg, rgba(26, 35, 126, 0.95), rgba(13, 71, 161, 0.95));
+            color: white;
+            text-align: center;
+            padding: 4rem;
+            border: 3px solid #5c6bc0;
+            overflow-y: auto;
+        }
+        
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 1.5rem;
+            color: #1a237e;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            border-bottom: 3px solid #5c6bc0;
+            padding-bottom: 1rem;
+        }
+        
+        .title-slide h1 {
+            color: #ffffff;
+            font-size: 3.5rem;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            border-bottom: 3px solid #5c6bc0;
+        }
+        
+        .title-slide h2 {
+            color: #e8eaf6;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 2.5rem;
+        }
+        
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #1a237e;
+        }
+        
+        h3 {
+            font-size: 1.6rem;
+            margin: 1.5rem 0 1rem;
+            color: #3949ab;
+        }
+        
+        h4 {
+            font-size: 1.3rem;
+            margin: 1rem 0 0.5rem;
+            color: #1a237e;
+        }
+        
+        p {
+            font-size: 1.15rem;
+            margin-bottom: 1rem;
+        }
+        
+        ul {
+            margin-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        li {
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+        
+        .highlight {
+            background-color: #e8eaf6;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #1a237e;
+        }
+        
+        .timeline-marker {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: #1a237e;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .image-container {
+            float: right;
+            width: 280px;
+            height: 180px;
+            margin: 0 0 20px 30px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1a237e;
+            border: 2px solid #3949ab;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background-color: #f5f5f5;
+        }
+        
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: all 0.3s ease;
+        }
+        
+        .image-container.zoomed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10000;
+            background-color: rgba(0, 0, 0, 0.9);
+            border: none;
+            border-radius: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+        }
+        
+        .image-container.zoomed img {
+            max-width: 90%;
+            max-height: 90%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+        
+        .image-container .zoom-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(26, 35, 126, 0.8);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .image-container:hover .zoom-icon {
+            opacity: 1;
+        }
+        
+        .museum-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 2rem 0;
+        }
+        
+        .museum-room {
+            flex: 1;
+            min-width: 200px;
+            background: #e8eaf6;
+            padding: 1.2rem;
+            border-radius: 8px;
+            border-left: 5px solid #1a237e;
+        }
+        
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        .nav-btn {
+            background-color: #1a237e;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 0 15px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .nav-btn:hover {
+            background-color: #0d47a1;
+            transform: scale(1.1);
+        }
+        
+        .slide-dots {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+        
+        .dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: #5c6bc0;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .dot.active {
+            background-color: #1a237e;
+            transform: scale(1.3);
+            border-color: white;
+        }
+        
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 5px;
+            background-color: #1a237e;
+            z-index: 200;
+            transition: width 0.5s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .period-timeline {
+            display: flex;
+            justify-content: space-between;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .period {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(232, 234, 246, 0.8);
+            border-radius: 8px;
+            flex: 1;
+            margin: 0 5px;
+            min-width: 120px;
+            border: 1px solid #3949ab;
+        }
+        
+        .period-name {
+            font-weight: bold;
+            color: #1a237e;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Final Slide */
+        .final-slide .slide-content {
+            background: linear-gradient(135deg, rgba(26, 35, 126, 0.95), rgba(13, 71, 161, 0.95));
+            color: white;
+            text-align: center;
+            padding: 4rem;
+            border: 3px solid #5c6bc0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .final-title {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .final-thankyou {
+            font-size: 3rem;
+            margin-bottom: 3rem;
+            color: #e8eaf6;
+        }
+        
+        .restart-btn {
+            background-color: white;
+            color: #1a237e;
+            border: none;
+            padding: 1.2rem 2.5rem;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+            margin-top: 2rem;
+        }
+        
+        .restart-btn:hover {
+            background-color: #e8eaf6;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Clearfix for floated elements */
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+        
+        /* Ensure content fits well */
+        .content-wrapper {
+            min-height: 100%;
+            padding-bottom: 20px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .slide-content {
+                max-width: 95%;
+                padding: 2.5rem;
+            }
+            
+            h1 {
+                font-size: 2.8rem;
+            }
+            
+            .title-slide h1 {
+                font-size: 3rem;
+            }
+            
+            .title-slide h2 {
+                font-size: 2.2rem;
+            }
+            
+            .final-title {
+                font-size: 3.5rem;
+            }
+            
+            .final-thankyou {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .title-slide h1 {
+                font-size: 2.8rem;
+            }
+            
+            h2 {
+                font-size: 1.8rem;
+            }
+            
+            h3 {
+                font-size: 1.5rem;
+            }
+            
+            .slide-content {
+                padding: 2rem;
+                width: 92%;
+            }
+            
+            .image-container {
+                float: none;
+                width: 100%;
+                margin: 1rem 0;
+                height: 200px;
+            }
+            
+            .museum-room {
+                min-width: 150px;
+            }
+            
+            .splash-title {
+                font-size: 3rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .title-slide h1 {
+                font-size: 2.2rem;
+            }
+            
+            .title-slide h2 {
+                font-size: 1.8rem;
+            }
+            
+            h2 {
+                font-size: 1.6rem;
+            }
+            
+            h3 {
+                font-size: 1.4rem;
+            }
+            
+            .slide-dots {
+                display: none;
+            }
+            
+            .slide-content {
+                width: 95%;
+                padding: 1.5rem;
+                max-height: 80vh;
+            }
+            
+            .period-timeline {
+                flex-direction: column;
+            }
+            
+            .period {
+                margin: 5px 0;
+            }
+            
+            .nav-btn {
+                width: 45px;
+                height: 45px;
+                margin: 0 10px;
+            }
+            
+            .slide {
+                padding: 1rem;
+            }
+            
+            .slide-number {
+                top: 15px;
+                right: 15px;
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+            
+            .splash-title {
+                font-size: 2.5rem;
+            }
+            
+            .splash-subtitle {
+                font-size: 1.5rem;
+            }
+            
+            .final-title {
+                font-size: 2.5rem;
+            }
+            
+            .final-thankyou {
+                font-size: 2rem;
+            }
+            
+            .restart-btn {
+                padding: 1rem 2rem;
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .title-slide h1 {
+                font-size: 2rem;
+            }
+            
+            .title-slide h2 {
+                font-size: 1.6rem;
+            }
+            
+            .slide-content {
+                padding: 1.2rem;
+                width: 98%;
+            }
+            
+            .splash-title {
+                font-size: 2rem;
+            }
+            
+            .final-title {
+                font-size: 2rem;
+            }
+            
+            .final-thankyou {
+                font-size: 1.8rem;
+            }
+            
+            .restart-btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 1.1rem;
+            }
+        }
+        
+        @media (max-height: 700px) {
+            .slide-content {
+                max-height: 75vh;
+                padding: 2rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            h2 {
+                font-size: 1.6rem;
+            }
+            
+            p, li {
+                font-size: 1rem;
+            }
+            
+            .splash-title {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (orientation: landscape) and (max-height: 600px) {
+            .slide-content {
+                max-height: 70vh;
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            .title-slide h1 {
+                font-size: 2rem;
+            }
+            
+            .title-slide h2 {
+                font-size: 1.6rem;
+            }
+            
+            .slide-number {
+                top: 10px;
+                right: 10px;
+                width: 30px;
+                height: 30px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (orientation: portrait) and (max-width: 768px) {
+            .slide-content {
+                max-height: 80vh;
+            }
+            
+            .image-container {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <h1 class="splash-title">Διαχρονικό Μουσείο Λάρισας</h1>
+            <p class="splash-subtitle">Η Αφήγηση 10.000 Χρόνων Θεσσαλικού Πολιτισμού</p>
+        </div>
+    </div>
+    
+    <div class="progress-bar"></div>
+    
+    <div class="presentation-container" id="presentationContainer">
+        <!-- Slide 1 -->
+        <div class="slide title-slide active" id="slide1">
+            <div class="slide-content">
+                <div class="slide-number">1</div>
+                <div class="content-wrapper">
+                    <h1>Διαχρονικό Μουσείο Λάρισας</h1>
+                    <h2>Η Αφήγηση 10.000 Χρόνων Θεσσαλικού Πολιτισμού</h2>
+                    <p>Εγκαινιάστηκε στις 28 Νοεμβρίου 2015, ολοκληρώνοντας ένα μακρόπνοο έργο</p>
+                    <p>Χρηματοδότηση: Επιχειρησιακό Πρόγραμμα «Ανταγωνιστικότητα και Επιχειρηματικότητα» (ΕΠΑΝ ΙΙ)</p>
+                    <div class="period-timeline" style="margin-top: 3rem;">
+                        <div class="period"><div class="period-name">Παλαιολιθική</div><div>30.000 π.Χ.</div></div>
+                        <div class="period"><div class="period-name">Νεολιθική</div><div>6.000 π.Χ.</div></div>
+                        <div class="period"><div class="period-name">Εποχή Χαλκού</div><div>3.000 π.Χ.</div></div>
+                        <div class="period"><div class="period-name">Κλασική</div><div>500 π.Χ.</div></div>
+                        <div class="period"><div class="period-name">Βυζαντινή</div><div>800 μ.Χ.</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 2 -->
+        <div class="slide" id="slide2">
+            <div class="slide-content">
+                <div class="slide-number">2</div>
+                <div class="content-wrapper">
+                    <h2>Θεσμικό Πλαίσιο και Πανθεσσαλική Αποστολή</h2>
+                    <p>Το Μουσείο είναι <span class="highlight">μοναδικό στο είδος του στην Ελλάδα</span>, καθώς καλύπτει όλες τις περιόδους: Προϊστορική, Αρχαιολογική, Βυζαντινή και Νεότερη.</p>
+                    
+                    <h3>Αποστολή</h3>
+                    <p>Στόχος είναι η ευαισθητοποίηση των κατοίκων για την προστασία της πολιτισμικής κληρονομιάς, μέσα από τη θεμελίωση μιας δυναμικής σχέσης με τις έννοιες του υλικού πολιτισμού.</p>
+                    
+                    <h3>Περιφερειακός Χαρακτήρας</h3>
+                    <p>Έχει <span class="highlight">πανθεσσαλικό χαρακτήρα</span> με έμφαση στη Λάρισα, ως πρωτεύουσα του θεσσαλικού κάμπου και γεωγραφικό κόμβο.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 3 -->
+        <div class="slide" id="slide3">
+            <div class="slide-content">
+                <div class="slide-number">3</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Η Γεωγραφική Προέλευση των Εκθεμάτων</h2>
+                    <p>Τα εκθέματα προέρχονται από ανασκαφές που έγιναν κατά τη διάρκεια του 20ού αιώνα, καθώς και από δωρεές και επαναπατρισμό αρχαιοτήτων.</p>
+                    
+                    <h3>Προέλευση από τους τρεις βασικούς νομούς της Θεσσαλίας:</h3>
+                    <div class="museum-layout">
+                        <div class="museum-room">
+                            <h4>Νομός Λάρισας</h4>
+                            <p>Κεντρική συλλογή με εκθέματα από όλη την περιοχή</p>
+                        </div>
+                        <div class="museum-room">
+                            <h4>Νομός Τρικάλων</h4>
+                            <p>Αρχαιότητες από την ιστορική περιοχή</p>
+                        </div>
+                        <div class="museum-room">
+                            <h4>Νομός Καρδίτσας</h4>
+                            <p>Ευρήματα από ανασκαφές του 20ού αιώνα</p>
+                        </div>
+                    </div>
+                    
+                    <p><span class="highlight">Ποσότητα εκθεμάτων:</span> Η μόνιμη έκθεση περιλαμβάνει περίπου 2.000 έως 3.000 αντικείμενα.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 4 -->
+        <div class="slide" id="slide4">
+            <div class="slide-content">
+                <div class="slide-number">4</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Χωροθέτηση και Υποδομές</h2>
+                    <p><span class="highlight">Τοποθεσία:</span> Βρίσκεται στον λόφο <span class="highlight">Μεζούρλο</span>, στις νότιες παρυφές της πόλης, σε μια πευκόφυτη έκταση 54 στρεμμάτων.</p>
+                    
+                    <div class="image-container" id="image4">
+                        <div class="zoom-icon">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                        <img src="https://raw.githubusercontent.com/conchr/Diaxroniko/main/mezourlo2.jpg" alt="Λόφος Μεζούρλο" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/1a237e/ffffff?text=Λόφος+Μεζούρλο'">
+                    </div>
+                    
+                    <h3>Συμβολισμός</h3>
+                    <p>Ο λόφος Μεζούρλο είναι επίσης ένας «μαρτυρικός τόπος», όπου εκτελέστηκαν πατριώτες κατά τον Β' Παγκόσμιο Πόλεμο.</p>
+                    
+                    <h3>Εγκαταστάσεις</h3>
+                    <p>Το Μουσείο λειτουργεί ως ολοκληρωμένο κέντρο πολιτισμού, στεγάζοντας:</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Γραφεία της Εφορείας Αρχαιοτήτων</li>
+                        <li><span class="timeline-marker"></span> Εργαστήρια συντήρησης</li>
+                        <li><span class="timeline-marker"></span> Βιβλιοθήκη</li>
+                        <li><span class="timeline-marker"></span> Σύγχρονο αμφιθέατρο και αναψυκτήριο</li>
+                        <li><span class="timeline-marker"></span> Παρέχει υπηρεσίες για ΑμεΑ (ράμπα, ανελκυστήρας, πινακίδες Braille)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 5 -->
+        <div class="slide" id="slide5">
+            <div class="slide-content">
+                <div class="slide-number">5</div>
+                <div class="content-wrapper">
+                    <h2>Δομή της Έκθεσης και Θεματικό Τρίπτυχο</h2>
+                    
+                    <h3>Χρονολογική Διαδρομή</h3>
+                    <p>Η μόνιμη έκθεση είναι γραμμική στον χρόνο, ξεκινώντας από την Παλαιολιθική και φτάνοντας μέχρι τον 19ο αιώνα.</p>
+                    
+                    <h3>Βασικές Ενότητες</h3>
+                    <p>Αναπτύσσεται σε 8 έως 11 κύριες ενότητες που καλύπτουν όλες τις ιστορικές περιόδους.</p>
+                    
+                    <h3>Θεματικό Πλαίσιο</h3>
+                    <p>Η προσέγγιση αυτής της ιστορικής διαδρομής γίνεται μέσα από το τριπλό πρίσμα:</p>
+                    
+                    <div class="museum-layout">
+                        <div class="museum-room">
+                            <h4>Κράτος</h4>
+                            <p>Πολιτική οργάνωση και εξουσία διαμέσου των αιώνων</p>
+                        </div>
+                        <div class="museum-room">
+                            <h4>Θεσμοί</h4>
+                            <p>Κοινωνικοί και πολιτισμικοί θεσμοί που διαμόρφωσαν την περιοχή</p>
+                        </div>
+                        <div class="museum-room">
+                            <h4>Εξουσίες</h4>
+                            <p>Δυναμικές και αλλαγές στην εξουσία από την προϊστορία έως τα νεότερα χρόνια</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 6 -->
+        <div class="slide" id="slide6">
+            <div class="slide-content">
+                <div class="slide-number">6</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ενότητα 1: Η Παλαιολιθική Αυγή (30.000 – 45.000 π.Χ.)</h2>
+                    
+                    <div class="image-container" id="image6">
+                        <div class="zoom-icon">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                        <img src="https://raw.githubusercontent.com/conchr/Diaxroniko/main/Palaiolithika1.jpg" alt="Παλαιολιθικά εργαλεία" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/1a237e/ffffff?text=Παλαιολιθικά+εργαλεία'">
+                    </div>
+                    
+                    <p>Η ξενάγηση ξεκινά με τα αρχαιότερα ίχνη ανθρώπινης δραστηριότητας στη Θεσσαλία.</p>
+                    
+                    <h3>Ευρήματα</h3>
+                    <p>Εκτίθενται εργαλεία της Μέσης και Ανώτερης Παλαιολιθικής:</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Λίθινα εργαλεία από <span class="highlight">πυριτόλιθο και χαλαζία</span>.</li>
+                        <li><span class="timeline-marker"></span> Απολιθωμένα <span class="highlight">οστά ζώων</span> που μαρτυρούν την πανίδα της περιοχής.</li>
+                    </ul>
+                    
+                    <h3>Προέλευση</h3>
+                    <p>Τα εργαλεία βρέθηκαν κυρίως από επιφανειακές έρευνες στις όχθες του <span class="highlight">Πηνειού ποταμού</span>, ο οποίος αποτελούσε ζωτικό πόρο.</p>
+                    
+                    <h3>Κοινωνία</h3>
+                    <p>Οι άνθρωποι αυτής της περιόδου ήταν <span class="highlight">κυνηγοί και τροφοσυλλέκτες</span>.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 7 -->
+        <div class="slide" id="slide7">
+            <div class="slide-content">
+                <div class="slide-number">7</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ενότητα 2: Η Νεολιθική Επανάσταση (6η – 5η Χιλιετία π.Χ.)</h2>
+                    
+                    <div class="image-container" id="image7">
+                        <div class="zoom-icon">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                        <img src="https://raw.githubusercontent.com/conchr/Diaxroniko/main/neolithik1.jpg" alt="Νεολιθικά Ειδώλια" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/1a237e/ffffff?text=Νεολιθικά+Ειδώλια'">
+                    </div>
+                    
+                    <p>Η Θεσσαλία απέκτησε <span class="highlight">παγκόσμια φήμη</span> για την ενότητα της Νεολιθικής, καθώς θεωρείται η κοιτίδα του αρχαιότερου πολιτισμού της Ευρώπης.</p>
+                    
+                    <h3>Ειδώλια (Τέχνη)</h3>
+                    <p>Το Μουσείο φιλοξενεί τη <span class="highlight">μεγαλύτερη συλλογή νεολιθικών ειδωλίων</span> στην Ελλάδα.</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Εντυπωσιάζει η μεγάλη ομάδα <span class="highlight">ανθρωπόμορφων ειδωλίων</span> από την πυκνοκατοικημένη πεδιάδα της Λάρισας.</li>
+                        <li><span class="timeline-marker"></span> Η ποικιλία στις στάσεις και τις κινήσεις τους αποτελεί μοναδική μαρτυρία για την κατανόηση του πολιτισμού της εποχής.</li>
+                    </ul>
+                    
+                    <h3>Αγγεία</h3>
+                    <p>Η ενότητα περιλαμβάνει τα πρώτα <span class="highlight">διακοσμημένα αγγεία</span> της περιόδου.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 8 -->
+        <div class="slide" id="slide8">
+            <div class="slide-content">
+                <div class="slide-number">8</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ειδικό Θέμα: Η Νεολιθική Κουζίνα και Διατροφή</h2>
+                    
+                    <div class="image-container" id="image8">
+                        <div class="zoom-icon">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                        <img src="https://raw.githubusercontent.com/conchr/Diaxroniko/main/NeolithikKitchen.jpg" alt="Νεολιθική Κουζίνα" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/1a237e/ffffff?text=Νεολιθική+Κουζίνα'">
+                    </div>
+                    
+                    <p>Παρουσιάζεται μια αναπαράσταση της νεολιθικής κουζίνας, που αναδεικνύει την οργάνωση της καθημερινής ζωής.</p>
+                    
+                    <h3>Εκθέματα Κουζίνας</h3>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Εργαλεία και σκεύη μαγειρικής.</li>
+                        <li><span class="timeline-marker"></span> Περιλαμβάνεται ακόμη και <span class="highlight">σούβλα</span>.</li>
+                        <li><span class="timeline-marker"></span> Χύτρες και εστίες.</li>
+                    </ul>
+                    
+                    <h3>Διατροφικές Συνήθειες</h3>
+                    <p>Η έκθεση φωτίζει τις βασικές πηγές διατροφής:</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Δημητριακά και όσπρια.</li>
+                        <li><span class="timeline-marker"></span> Κρέας εξημερωμένων ζώων.</li>
+                        <li><span class="timeline-marker"></span> Άγριοι καρποί.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 9 -->
+        <div class="slide" id="slide9">
+            <div class="slide-content">
+                <div class="slide-number">9</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Εμβληματικό Έκθεμα: Το Ομοίωμα Οικίας της Ζάρκου (5300-4800 π.Χ.)</h2>
+                    
+                    <div class="image-container" id="image9">
+                        <div class="zoom-icon">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                        <img src="https://raw.githubusercontent.com/conchr/Diaxroniko/main/neolithik1.jpg" alt="Ομοίωμα Οικίας Ζάρκου" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/1a237e/ffffff?text=Ομοίωμα+Οικίας+Ζάρκου'">
+                    </div>
+                    
+                    <h3>Προέλευση</h3>
+                    <p>Το πήλινο ομοίωμα βρέθηκε στην <span class="highlight">Πλατιά Μαγούλα Ζάρκου</span>, 30 χιλιόμετρα δυτικά της Λάρισας.</p>
+                    
+                    <h3>Χρονολόγηση</h3>
+                    <p>Χρονολογείται στη Νεότερη Νεολιθική Ι.</p>
+                    
+                    <h3>Αρχιτεκτονική</h3>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Μήκος 17 εκατοστών, ορθογώνιο, χωρίς στέγη.</li>
+                        <li><span class="timeline-marker"></span> Περιλαμβάνει έναν <span class="highlight">θολωτό φούρνο</span> για το μαγείρεμα.</li>
+                        <li><span class="timeline-marker"></span> Δίπλα στον φούρνο υπάρχει μια ορθογώνια υπερυψωμένη κατασκευή, που ερμηνεύεται ως <span class="highlight">θρανίο (ανάπαυλα)</span>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 10 -->
+        <div class="slide" id="slide10">
+            <div class="slide-content">
+                <div class="slide-number">10</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Το Ομοίωμα Οικίας: Κοινωνικό Διάγραμμα</h2>
+                    
+                    <h3>Η Οικογένεια</h3>
+                    <p>Το ομοίωμα περιέχει <span class="highlight">οκτώ κινητά πήλινα ανθρωπόμορφα ειδώλια</span>, που εικάζεται ότι συμβολίζουν τα μέλη μιας πυρηνικής οικογένειας.</p>
+                    
+                    <h3>Απεικόνιση Ρόλων</h3>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Μια γυναικεία μορφή ξαπλωμένη στο θρανίο και μια ανδρική δίπλα της (πιθανώς οι γηραιότεροι γονείς).</li>
+                        <li><span class="timeline-marker"></span> Ένα ζευγάρι δεξιά της εισόδου (νεότεροι γονείς).</li>
+                        <li><span class="timeline-marker"></span> Ένα μικρό ειδώλιο (πιθανότατα μωρό).</li>
+                    </ul>
+                    
+                    <h3>Συμβολισμός</h3>
+                    <p>Βρέθηκε κάτω από το δάπεδο, θαμμένο κάτω από καμένα ερείπια. Πιθανώς λειτούργησε ως <span class="highlight">προσφορά θεμελίωσης</span>, συμβολίζοντας το τέλος ενός νοικοκυριού και την αρχή ενός νέου.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 11 -->
+        <div class="slide" id="slide11">
+            <div class="slide-content">
+                <div class="slide-number">11</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ενότητα 3: Εποχή του Χαλκού – Η Γέννηση του Μνημειακού</h2>
+                    
+                    <div class="image-container" id="image11">
+                        <div class="zoom-icon">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                        <img src="https://raw.githubusercontent.com/conchr/Diaxroniko/main/Menir.jpg" alt="Μενχίρ από Σουφλί Μαγούλα" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/1a237e/ffffff?text=Μενχίρ'">
+                    </div>
+                    
+                    <h3>Εμβληματικό Έκθεμα (Μενχίρ)</h3>
+                    <p>Η μετάβαση στην Εποχή του Χαλκού (3η χιλιετία π.Χ.) σηματοδοτείται από την αμφίγλυφη στήλη τύπου <span class="highlight">μενχίρ</span>.</p>
+                    
+                    <h3>Προέλευση</h3>
+                    <p><span class="highlight">Σουφλί Μαγούλα</span> Λάρισας.</p>
+                    
+                    <h3>Σημασία</h3>
+                    <p>Αποτελεί μία από τις <span class="highlight">πρώτες απόπειρες απεικόνισης της ανθρώπινης μορφής σε λίθο σε φυσικό μέγεθος</span> στον ελλαδικό χώρο.</p>
+                    
+                    <h3>Χαρακτηριστικά</h3>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Ύψος 2,15 μ., κατασκευασμένο από σχιστόλιθο.</li>
+                        <li><span class="timeline-marker"></span> Η μορφή (πιθανώς γυναικεία λόγω του στήθους και των περιδεραίων) φέρει ένδυμα και κόσμημα (πέντε σειρές περιδεραίων) σε χαμηλό ανάγλυφο.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 12 -->
+        <div class="slide" id="slide12">
+            <div class="slide-content">
+                <div class="slide-number">12</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ενότητα 4: Εποχή του Σιδήρου (1100 – 700 π.Χ.)</h2>
+                    
+                    <p>Η περίοδος αυτή αναδεικνύει τις μετακινήσεις ελληνικών φύλων προς τη Θεσσαλία, γεγονός που διαμόρφωσε την ιστορική πορεία της περιοχής.</p>
+                    
+                    <h3>Μυκηναϊκή Κληρονομιά</h3>
+                    <p>Η μυκηναϊκή περίοδος προβάλλει τους θεσσαλικούς μύθους με κεντρικές μορφές:</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Τον Απόλλωνα</li>
+                        <li><span class="timeline-marker"></span> Τον Ασκληπιό</li>
+                        <li><span class="timeline-marker"></span> Τον Ηρακλή</li>
+                        <li><span class="timeline-marker"></span> Τον Αχιλλέα</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 13 -->
+        <div class="slide" id="slide13">
+            <div class="slide-content">
+                <div class="slide-number">13</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ενότητα 5: Αρχαϊκή και Κλασική Περίοδος</h2>
+                    
+                    <h3>Πολιτική Οργάνωση</h3>
+                    <p>Ευρήματα που μαρτυρούν τη στρατιωτική και πολιτική οργάνωση των Θεσσαλών, καθώς και την ίδρυση των τεσσάρων φυλετικών κρατών.</p>
+                    
+                    <h3>Ταφικοί Τύμβοι</h3>
+                    <p>Εκτίθενται ευρήματα από ταφικούς τύμβους της αρχαϊκής εποχής:</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> <span class="highlight">Άγιος Γεώργιος</span></li>
+                        <li><span class="timeline-marker"></span> <span class="highlight">Ομόλιο</span></li>
+                    </ul>
+                    
+                    <h3>Περιεχόμενο Τύμβων</h3>
+                    <p>Οι τύμβοι διέσωσαν πλήθος ευρημάτων από το <span class="highlight">στρώμα της πυράς</span>, επιβεβαιώνοντας την πρακτική της καύσης:</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> <span class="highlight">Σιδερένια όπλα</span> των νεκρών.</li>
+                        <li><span class="timeline-marker"></span> Πολλά αγγεία.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 14 -->
+        <div class="slide" id="slide14">
+            <div class="slide-content">
+                <div class="slide-number">14</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Η Κλασική Ακμή και οι Ήρωες</h2>
+                    
+                    <h3>Ακμαίες Πόλεις</h3>
+                    <p>Προβάλλονται οι μεγάλες κλασικές πόλεις, όπως:</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> <span class="highlight">Λάρισα</span></li>
+                        <li><span class="timeline-marker"></span> <span class="highlight">Φάρσαλα</span></li>
+                        <li><span class="timeline-marker"></span> <span class="highlight">Κραννώνα</span></li>
+                    </ul>
+                    
+                    <h3>Γλυπτική και Αναθήματα</h3>
+                    <p>Η ενότητα περιλαμβάνει έργα γλυπτικής, ταφικές στήλες και αναθήματα από ιερά.</p>
+                    
+                    <h3>Ο Πολεμιστής Θεότιμος</h3>
+                    <p>Η μαρμάρινη στήλη του πολεμιστή <span class="highlight">Θεότιμου</span>, ο οποίος σκοτώθηκε το 457 π.Χ. υπερασπιζόμενος την πατρίδα του.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 15 -->
+        <div class="slide" id="slide15">
+            <div class="slide-content">
+                <div class="slide-number">15</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Πολιτισμικές Ανταλλαγές και Ιδιωτικός Βίος</h2>
+                    
+                    <div class="image-container" id="image15">
+                        <div class="zoom-icon">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                        <img src="https://raw.githubusercontent.com/conchr/Diaxroniko/main/thilazousa.jpg" alt="Η Θηλάζουσα" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/1a237e/ffffff?text=Η+Θηλάζουσα'">
+                    </div>
+                    
+                    <h3>Η Θηλάζουσα</h3>
+                    <p>Η επιτύμβια στήλη της <span class="highlight">θηλάζουσας</span>, η οποία εστιάζει στον ιδιωτικό βίο και τη σημασία της οικογένειας.</p>
+                    
+                    <h3>Εμπορικές Επαφές</h3>
+                    <p><span class="highlight">Αττικές λήκυθοι</span> από την αρχαία <span class="highlight">Μελίβοια</span> μαρτυρούν τις ισχυρές εμπορικές σχέσεις της Θεσσαλίας με την Αττική.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 16 -->
+        <div class="slide" id="slide16">
+            <div class="slide-content">
+                <div class="slide-number">16</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ενότητα 6: Ελληνιστική και Ρωμαϊκή Περίοδος</h2>
+                    
+                    <div class="image-container" id="image16">
+                        <div class="zoom-icon">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                        <img src="https://raw.githubusercontent.com/conchr/Diaxroniko/main/tiri.jpg" alt="Πήλινο σκεύος για τυρί" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/1a237e/ffffff?text=Σκεύος+για+τυρί'">
+                    </div>
+                    
+                    <h3>Οικονομία (Κτηνοτροφία)</h3>
+                    <p>Σκεύη καθημερινής χρήσης αναδεικνύουν τον αγροτικό και κτηνοτροφικό πλούτο.</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Το μοναδικό <span class="highlight">πήλινο σκεύος της Ελληνιστικής εποχής για την παρασκευή τυριού</span>, από τα <span class="highlight">Φάρσαλα</span>, τονίζει τον ρόλο της κτηνοτροφίας στην οικονομία.</li>
+                    </ul>
+                    
+                    <h3>Πολυτέλεια</h3>
+                    <p>Εκτίθενται πολύτιμα ταφικά κτερίσματα:</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> <span class="highlight">Χρυσά στεφάνια</span>.</li>
+                        <li><span class="timeline-marker"></span> Ρωμαϊκά ψηφιδωτά δάπεδα (με απεικονίσεις που αφορούν τη λατρεία του Διονύσου).</li>
+                    </ul>
+                    
+                    <h3>Καθημερινά Αντικείμενα</h3>
+                    <p>Καλοδιατηρημένα <span class="highlight">αρχαία παιχνίδια</span>.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 17 -->
+        <div class="slide" id="slide17">
+            <div class="slide-content">
+                <div class="slide-number">17</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ενότητα 7: Παλαιοχριστιανική Μετάβαση (4ος – 7ος αι. μ.Χ.)</h2>
+                    
+                    <h3>Αμφιπρόσωπο Ανάγλυφο (Spolia)</h3>
+                    <p>Η είσοδος στην ενότητα τονίζεται από ένα εμβληματικό έκθεμα:</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Πρόκειται για <span class="highlight">χριστιανικό επίκρανο</span> (κορυφή κίονα) από εκκλησία της Λάρισας (5ου αι. μ.Χ.).</li>
+                        <li><span class="timeline-marker"></span> Το μοναδικό χαρακτηριστικό: η πίσω πλευρά του διατηρεί τις γλυφές ενός <span class="highlight">ρωμαϊκού αγάλματος</span>.</li>
+                    </ul>
+                    
+                    <h3>Πολιτισμική Επαναχρησιμοποίηση</h3>
+                    <p>Αυτό το έκθεμα αποτελεί χαρακτηριστικό παράδειγμα <span class="highlight">spolia</span> (πολιτισμικής επαναχρησιμοποίησης), δηλαδή του τρόπου με τον οποίο ο Χριστιανισμός ενσωμάτωσε τον υλικό πολιτισμό του παρελθόντος.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 18 -->
+        <div class="slide" id="slide18">
+            <div class="slide-content">
+                <div class="slide-number">18</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ενότητα 8: Βυζαντινή Περίοδος (8ος – 15ος αι. μ.Χ.)</h2>
+                    
+                    <div class="image-container" id="image18">
+                        <div class="zoom-icon">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                        <img src="https://raw.githubusercontent.com/conchr/Diaxroniko/main/vyzantinePiato.jpg" alt="Βυζαντινό Πιάτο" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/1a237e/ffffff?text=Βυζαντινό+Πιάτο'">
+                    </div>
+                    
+                    <h3>Θρησκευτική & Αστική Ζωή</h3>
+                    <p>Ψηφιδωτά, γλυπτά και αντικείμενα μικροτεχνίας ζωντανεύουν την καθημερινότητα και τη θρησκευτική ζωή.</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Ευρήματα από τη <span class="highlight">Λάρισα, την Ελασσόνα και την Αγιά</span>.</li>
+                        <li><span class="timeline-marker"></span> Εκκλησιαστικά σκεύη και αναπαράσταση <span class="highlight">τέμπλου</span> με βυζαντινά ανάγλυφα.</li>
+                    </ul>
+                    
+                    <h3>Τοπική Τέχνη (Κεραμική)</h3>
+                    <ul>
+                        <li><span class="timeline-marker"></span> Ξεχωρίζει ένα <span class="highlight">εφυαλωμένο πιάτο</span> (13ος αιώνας μ.Χ.) από την <span class="highlight">Πλατεία Φρουρίου Λάρισας</span>.</li>
+                        <li><span class="timeline-marker"></span> Αυτά τα κεραμικά ήταν είδη πολυτελείας και η εύρεσή τους επιβεβαιώνει ότι η Λάρισα διέθετε <span class="highlight">αξιόλογα τοπικά εργαστήρια</span> κατά την ύστερη βυζαντινή εποχή.</li>
+                        <li><span class="timeline-marker"></span> Άλλα ευρήματα περιλαμβάνουν <span class="highlight">χρυσά νομίσματα</span> από το Όρος των Κελλίων στον <span class="highlight">Κίσσαβο</span>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 19 -->
+        <div class="slide" id="slide19">
+            <div class="slide-content">
+                <div class="slide-number">19</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ενότητα 9: Μεταβυζαντινή και Οθωμανική Κληρονομιά</h2>
+                    
+                    <h3>Πολυπολιτισμική Ταυτότητα</h3>
+                    <p>Η τελευταία ενότητα αναδεικνύει τη σύνθετη πολιτισμική ταυτότητα της Θεσσαλίας μέχρι τον 19ο αιώνα.</p>
+                    
+                    <h3>Εκθέματα</h3>
+                    <ul>
+                        <li><span class="timeline-marker"></span> <span class="highlight">Οθωμανικά κιονόκρανα</span> από το <span class="highlight">Τζαμί του Χασάν Μπέη</span> στη Λάρισα.</li>
+                        <li><span class="timeline-marker"></span> Αμφιπρόσωπες <span class="highlight">εικόνες του 16ου αιώνα</span>.</li>
+                        <li><span class="timeline-marker"></span> <span class="highlight">Εβραϊκές ταφικές στήλες</span>.</li>
+                        <li><span class="timeline-marker"></span> Σπαράγματα <span class="highlight">τοιχογραφιών (φρέσκο)</span> από τα μοναδικά σπίτια του Σβαρτς στα <span class="highlight">Αμπελάκια</span>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 20 -->
+        <div class="slide" id="slide20">
+            <div class="slide-content">
+                <div class="slide-number">20</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Ο Ρόλος του Μουσείου Σήμερα: Διάλογος και Έρευνα</h2>
+                    
+                    <h3>Περιοδικές Εκθέσεις</h3>
+                    <p>Το Μουσείο εμπλουτίζει τη διαχρονική αφήγηση με περιοδικές εκθέσεις.</p>
+                    <ul>
+                        <li><span class="timeline-marker"></span> <span class="highlight">«Αρχαίων Περιπέτειες» (2018):</span> Παρουσίασε την ιστορία διάσωσης των αρχαιοτήτων στη Θεσσαλία (Λάρισα, Τύρναβο, Ελασσόνα, Αγιά) αμέσως μετά την ενσωμάτωση στο ελληνικό κράτος (1881-1940).</li>
+                        <li><span class="timeline-marker"></span> <span class="highlight">«Διαχρονίες» (2018):</span> Οργανικός διάλογος μεταξύ των αρχαίων ευρημάτων (νεολιθικά, χρυσά στεφάνια, βυζαντινές εικόνες) και σύγχρονων έργων Ελλήνων εικαστικών, πιστοποιώντας τη συνέχεια της ελληνικής τέχνης.</li>
+                    </ul>
+                    
+                    <h3>Εκπαιδευτικό Έργο</h3>
+                    <p>Διοργανώνει εκπαιδευτικά προγράμματα για την Πρωτοβάθμια Εκπαίδευση, όπως το <span class="highlight">«Με χώμα και νερό, ταξίδι μαγικό σε χωριό νεολιθικό»</span>.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 21 -->
+        <div class="slide" id="slide21">
+            <div class="slide-content">
+                <div class="slide-number">21</div>
+                <div class="content-wrapper clearfix">
+                    <h2>Συμπεράσματα: Η Ψυχή της Θεσσαλίας</h2>
+                    
+                    <h3>Βασικό Συμπέρασμα</h3>
+                    <p>Ο επισκέπτης διαπιστώνει τον <span class="highlight">τεράστιο πλούτο</span> και όλα τα στάδια της ανάπτυξης της Θεσσαλίας μέσα από τους αιώνες.</p>
+                    
+                    <h3>Οικονομικοί Μοχλοί</h3>
+                    <p>Η ιστορική εξέλιξη της περιοχής βασίστηκε σε σταθερούς παράγοντες: τον μεγάλο κάμπο, τη <span class="highlight">μετακινούμενη κτηνοτροφία</span> και τους ποταμούς (Πηνειός, Όλυμπος).</p>
+                    
+                    <h3>Πρόσκληση</h3>
+                    <p>Το Διαχρονικό Μουσείο Λάρισας θεωρείται το <span class="highlight">σημαντικότερο μουσείο της Θεσσαλίας</span> και ένας από τους πιο σοβαρούς λόγους για να επισκεφθεί κανείς την πόλη.</p>
+                    
+                    <h3>Επίλογος</h3>
+                    <p>Μια επίσκεψη είναι ένα ταξίδι στον χρόνο και την ψυχή της Θεσσαλίας.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 22 - Final Slide -->
+        <div class="slide final-slide" id="slide22">
+            <div class="slide-content">
+                <div class="slide-number">22</div>
+                <div class="content-wrapper">
+                    <h1 class="final-title">Διαχρονικό Μουσείο Λάρισας</h1>
+                    <h2 class="final-thankyou">Ευχαριστούμε</h2>
+                    <p style="font-size: 1.5rem; margin-bottom: 3rem; color: #e8eaf6;">Η Αφήγηση 10.000 Χρόνων Θεσσαλικού Πολιτισμού</p>
+                    <button class="restart-btn" id="restartBtn">
+                        <i class="fas fa-redo-alt" style="margin-right: 10px;"></i>
+                        Ξαναδες την Παρουσίαση
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Navigation -->
+    <div class="navigation">
+        <button class="nav-btn" id="prev-btn"><i class="fas fa-chevron-left"></i></button>
+        <button class="nav-btn" id="next-btn"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    
+    <!-- Slide Dots -->
+    <div class="slide-dots" id="slide-dots">
+        <!-- Dots will be generated by JavaScript -->
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const splashScreen = document.getElementById('splashScreen');
+            const presentationContainer = document.getElementById('presentationContainer');
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const slideDotsContainer = document.getElementById('slide-dots');
+            const progressBar = document.querySelector('.progress-bar');
+            const restartBtn = document.getElementById('restartBtn');
+            
+            let currentSlide = 0;
+            const totalSlides = slides.length;
+            
+            // Show splash screen for 3 seconds, then show presentation
+            setTimeout(() => {
+                splashScreen.style.opacity = '0';
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                    presentationContainer.classList.add('show');
+                }, 1000);
+            }, 3000);
+            
+            // Create dots for navigation
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.classList.add('dot');
+                if (i === 0) dot.classList.add('active');
+                dot.dataset.slide = i;
+                dot.addEventListener('click', function() {
+                    goToSlide(parseInt(this.dataset.slide));
+                });
+                slideDotsContainer.appendChild(dot);
+            }
+            
+            const dots = document.querySelectorAll('.dot');
+            
+            // Function to go to a specific slide
+            function goToSlide(n) {
+                // Remove zoom from all images when changing slides
+                document.querySelectorAll('.image-container').forEach(container => {
+                    container.classList.remove('zoomed');
+                });
+                
+                // Scroll current slide content to top before hiding
+                const currentSlideContent = slides[currentSlide].querySelector('.slide-content');
+                if (currentSlideContent) {
+                    currentSlideContent.scrollTop = 0;
+                }
+                
+                // Hide current slide
+                slides[currentSlide].classList.remove('active');
+                dots[currentSlide].classList.remove('active');
+                
+                // Update current slide
+                currentSlide = (n + totalSlides) % totalSlides;
+                
+                // Show new slide
+                slides[currentSlide].classList.add('active');
+                dots[currentSlide].classList.add('active');
+                
+                // Scroll new slide content to top
+                const newSlideContent = slides[currentSlide].querySelector('.slide-content');
+                if (newSlideContent) {
+                    newSlideContent.scrollTop = 0;
+                }
+                
+                // Update progress bar
+                progressBar.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+                
+                // Add animation effect to slide content
+                if (newSlideContent) {
+                    newSlideContent.style.transform = 'translateY(0)';
+                    newSlideContent.style.opacity = '1';
+                }
+            }
+            
+            // Next slide
+            function nextSlide() {
+                goToSlide(currentSlide + 1);
+            }
+            
+            // Previous slide
+            function prevSlide() {
+                goToSlide(currentSlide - 1);
+            }
+            
+            // Event listeners for buttons
+            nextBtn.addEventListener('click', nextSlide);
+            prevBtn.addEventListener('click', prevSlide);
+            
+            // Restart button
+            restartBtn.addEventListener('click', function() {
+                goToSlide(0);
+            });
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                    prevSlide();
+                } else if (e.key >= 1 && e.key <= 9) {
+                    // Jump to specific slide with number keys 1-9
+                    const slideNum = parseInt(e.key) - 1;
+                    if (slideNum < totalSlides) {
+                        goToSlide(slideNum);
+                    }
+                } else if (e.key === 'Home') {
+                    goToSlide(0);
+                } else if (e.key === 'End') {
+                    goToSlide(totalSlides - 1);
+                }
+            });
+            
+            // Initialize progress bar
+            progressBar.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+            
+            // Add image zoom functionality
+            document.querySelectorAll('.image-container').forEach(container => {
+                container.addEventListener('click', function(e) {
+                    // Don't zoom if clicking on the zoom icon (to avoid double event)
+                    if (e.target.closest('.zoom-icon')) {
+                        e.stopPropagation();
+                        this.classList.toggle('zoomed');
+                        return;
+                    }
+                    
+                    this.classList.toggle('zoomed');
+                });
+            });
+            
+            // Close zoom when clicking outside the image in zoomed mode
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.image-container') && !e.target.closest('.zoom-icon')) {
+                    document.querySelectorAll('.image-container.zoomed').forEach(container => {
+                        container.classList.remove('zoomed');
+                    });
+                }
+            });
+            
+            // Also close zoom with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.image-container.zoomed').forEach(container => {
+                        container.classList.remove('zoomed');
+                    });
+                }
+            });
+            
+            // Add swipe support for touch devices
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            document.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+            
+            document.addEventListener('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            });
+            
+            function handleSwipe() {
+                const swipeThreshold = 50;
+                const diff = touchStartX - touchEndX;
+                
+                if (Math.abs(diff) > swipeThreshold) {
+                    if (diff > 0) {
+                        // Swipe left - next slide
+                        nextSlide();
+                    } else {
+                        // Swipe right - previous slide
+                        prevSlide();
+                    }
+                }
+            }
+            
+            // Add animation to slide content when it appears
+            const observerOptions = {
+                threshold: 0.3
+            };
+            
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const content = entry.target.querySelector('.slide-content');
+                        if (content) {
+                            content.style.transform = 'translateY(0)';
+                            content.style.opacity = '1';
+                        }
+                    }
+                });
+            }, observerOptions);
+            
+            // Apply initial animation state to all slides
+            slides.forEach(slide => {
+                const content = slide.querySelector('.slide-content');
+                if (content) {
+                    content.style.transform = 'translateY(20px)';
+                    content.style.opacity = '0.9';
+                    content.style.transition = 'transform 0.8s ease, opacity 0.8s ease';
+                    observer.observe(slide);
+                }
+            });
+            
+            // Trigger initial animation for first slide
+            setTimeout(() => {
+                const firstSlideContent = slides[0].querySelector('.slide-content');
+                if (firstSlideContent) {
+                    firstSlideContent.style.transform = 'translateY(0)';
+                    firstSlideContent.style.opacity = '1';
+                }
+            }, 300);
+        });
+    </script>
+</body>
+</html>
