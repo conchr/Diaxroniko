@@ -16,9 +16,10 @@
         body {
             background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
             color: #333;
-            overflow-x: hidden;
+            overflow: hidden;
             line-height: 1.6;
             min-height: 100vh;
+            width: 100vw;
         }
         
         /* Splash Screen */
@@ -26,8 +27,8 @@
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
+            width: 100vw;
+            height: 100vh;
             background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
             display: flex;
             align-items: center;
@@ -40,6 +41,12 @@
             text-align: center;
             color: white;
             padding: 2rem;
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
         
         .splash-title {
@@ -53,6 +60,19 @@
             font-size: 1.8rem;
             opacity: 0.9;
             animation: fadeIn 2.5s ease;
+            margin-bottom: 3rem;
+        }
+        
+        .creator {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            animation: fadeIn 3s ease;
+            font-style: italic;
         }
         
         @keyframes fadeIn {
@@ -61,11 +81,12 @@
         }
         
         .presentation-container {
-            width: 100%;
-            min-height: 100vh;
+            width: 100vw;
+            height: 100vh;
             position: relative;
             opacity: 0;
             transition: opacity 1s ease;
+            overflow: hidden;
         }
         
         .presentation-container.show {
@@ -76,8 +97,8 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
+            width: 100vw;
+            height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -95,9 +116,8 @@
         }
         
         .slide-content {
-            max-width: 1200px;
-            width: 90%;
-            max-height: 85vh;
+            width: 90vw;
+            height: 90vh;
             background: rgba(255, 255, 255, 0.95);
             padding: 3rem;
             border-radius: 15px;
@@ -253,6 +273,7 @@
             transition: all 0.3s ease;
         }
         
+        /* Βελτιωμένο zoom που ταιριάζει στον container */
         .image-container.zoomed {
             position: fixed;
             top: 0;
@@ -270,12 +291,25 @@
             cursor: zoom-out;
         }
         
+        /* Νέα προσέγγιση: η εικόνα προσαρμόζεται στο container */
         .image-container.zoomed img {
-            max-width: 90%;
-            max-height: 90%;
+            max-width: 90vw;
+            max-height: 90vh;
             width: auto;
             height: auto;
             object-fit: contain;
+            object-position: center;
+        }
+        
+        /* Συγκεκριμένοι κανόνες για διαφορετικές αναλογίες */
+        .image-container.zoomed img.landscape {
+            width: 90vw;
+            height: auto;
+        }
+        
+        .image-container.zoomed img.portrait {
+            width: auto;
+            height: 90vh;
         }
         
         .image-container .zoom-icon {
@@ -319,7 +353,7 @@
             position: fixed;
             bottom: 30px;
             left: 0;
-            width: 100%;
+            width: 100vw;
             display: flex;
             justify-content: center;
             z-index: 100;
@@ -472,7 +506,6 @@
         /* Responsive Design */
         @media (max-width: 1200px) {
             .slide-content {
-                max-width: 95%;
                 padding: 2.5rem;
             }
             
@@ -516,7 +549,8 @@
             
             .slide-content {
                 padding: 2rem;
-                width: 92%;
+                width: 92vw;
+                height: 88vh;
             }
             
             .image-container {
@@ -561,9 +595,9 @@
             }
             
             .slide-content {
-                width: 95%;
+                width: 95vw;
+                height: 85vh;
                 padding: 1.5rem;
-                max-height: 80vh;
             }
             
             .period-timeline {
@@ -600,6 +634,11 @@
                 font-size: 1.5rem;
             }
             
+            .creator {
+                font-size: 0.9rem;
+                bottom: 20px;
+            }
+            
             .final-title {
                 font-size: 2.5rem;
             }
@@ -629,7 +668,8 @@
             
             .slide-content {
                 padding: 1.2rem;
-                width: 98%;
+                width: 98vw;
+                height: 90vh;
             }
             
             .splash-title {
@@ -648,11 +688,16 @@
                 padding: 0.8rem 1.5rem;
                 font-size: 1.1rem;
             }
+            
+            .creator {
+                font-size: 0.8rem;
+                bottom: 15px;
+            }
         }
         
         @media (max-height: 700px) {
             .slide-content {
-                max-height: 75vh;
+                height: 85vh;
                 padding: 2rem;
             }
             
@@ -675,7 +720,7 @@
         
         @media (orientation: landscape) and (max-height: 600px) {
             .slide-content {
-                max-height: 70vh;
+                height: 85vh;
                 padding: 1.5rem;
             }
             
@@ -706,7 +751,7 @@
         
         @media (orientation: portrait) and (max-width: 768px) {
             .slide-content {
-                max-height: 80vh;
+                height: 85vh;
             }
             
             .image-container {
@@ -721,6 +766,7 @@
         <div class="splash-content">
             <h1 class="splash-title">Διαχρονικό Μουσείο Λάρισας</h1>
             <p class="splash-subtitle">Η Αφήγηση 10.000 Χρόνων Θεσσαλικού Πολιτισμού</p>
+            <p class="creator">Created by Konstantinos Christodoulou</p>
         </div>
     </div>
     
@@ -1350,7 +1396,17 @@
                 // Remove zoom from all images when changing slides
                 document.querySelectorAll('.image-container').forEach(container => {
                     container.classList.remove('zoomed');
+                    const img = container.querySelector('img');
+                    if (img) {
+                        img.classList.remove('landscape', 'portrait');
+                    }
                 });
+                
+                // Enable navigation buttons
+                prevBtn.style.pointerEvents = 'auto';
+                prevBtn.style.opacity = '1';
+                nextBtn.style.pointerEvents = 'auto';
+                nextBtn.style.opacity = '1';
                 
                 // Scroll current slide content to top before hiding
                 const currentSlideContent = slides[currentSlide].querySelector('.slide-content');
@@ -1426,17 +1482,56 @@
             // Initialize progress bar
             progressBar.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
             
-            // Add image zoom functionality
+            // Add image zoom functionality with smart fitting
             document.querySelectorAll('.image-container').forEach(container => {
                 container.addEventListener('click', function(e) {
                     // Don't zoom if clicking on the zoom icon (to avoid double event)
                     if (e.target.closest('.zoom-icon')) {
                         e.stopPropagation();
-                        this.classList.toggle('zoomed');
                         return;
                     }
                     
-                    this.classList.toggle('zoomed');
+                    const img = this.querySelector('img');
+                    if (!img) return;
+                    
+                    // Check if image is already zoomed
+                    if (this.classList.contains('zoomed')) {
+                        this.classList.remove('zoomed');
+                        img.classList.remove('landscape', 'portrait');
+                        prevBtn.style.pointerEvents = 'auto';
+                        prevBtn.style.opacity = '1';
+                        nextBtn.style.pointerEvents = 'auto';
+                        nextBtn.style.opacity = '1';
+                        return;
+                    }
+                    
+                    // Check image dimensions
+                    const imgWidth = img.naturalWidth || img.width;
+                    const imgHeight = img.naturalHeight || img.height;
+                    
+                    // Calculate aspect ratios
+                    const imgAspectRatio = imgWidth / imgHeight;
+                    const screenAspectRatio = window.innerWidth / window.innerHeight;
+                    
+                    // Determine if image is landscape or portrait relative to screen
+                    if (imgAspectRatio > screenAspectRatio) {
+                        // Image is wider relative to screen - fit to width
+                        img.classList.add('landscape');
+                        img.classList.remove('portrait');
+                    } else {
+                        // Image is taller relative to screen - fit to height
+                        img.classList.add('portrait');
+                        img.classList.remove('landscape');
+                    }
+                    
+                    // Apply zoom
+                    this.classList.add('zoomed');
+                    
+                    // Disable navigation buttons while zoomed
+                    prevBtn.style.pointerEvents = 'none';
+                    prevBtn.style.opacity = '0.5';
+                    nextBtn.style.pointerEvents = 'none';
+                    nextBtn.style.opacity = '0.5';
                 });
             });
             
@@ -1445,6 +1540,14 @@
                 if (!e.target.closest('.image-container') && !e.target.closest('.zoom-icon')) {
                     document.querySelectorAll('.image-container.zoomed').forEach(container => {
                         container.classList.remove('zoomed');
+                        const img = container.querySelector('img');
+                        if (img) {
+                            img.classList.remove('landscape', 'portrait');
+                        }
+                        prevBtn.style.pointerEvents = 'auto';
+                        prevBtn.style.opacity = '1';
+                        nextBtn.style.pointerEvents = 'auto';
+                        nextBtn.style.opacity = '1';
                     });
                 }
             });
@@ -1454,9 +1557,48 @@
                 if (e.key === 'Escape') {
                     document.querySelectorAll('.image-container.zoomed').forEach(container => {
                         container.classList.remove('zoomed');
+                        const img = container.querySelector('img');
+                        if (img) {
+                            img.classList.remove('landscape', 'portrait');
+                        }
+                        prevBtn.style.pointerEvents = 'auto';
+                        prevBtn.style.opacity = '1';
+                        nextBtn.style.pointerEvents = 'auto';
+                        nextBtn.style.opacity = '1';
                     });
                 }
             });
+            
+            // Προσαρμογή μεγέθους slide-content σε πραγματικό χρόνο
+            function adjustSlideContentSize() {
+                const slideContent = document.querySelector('.slide.active .slide-content');
+                if (slideContent) {
+                    // Βρίσκουμε το μέγεθος της οθόνης
+                    const windowHeight = window.innerHeight;
+                    const windowWidth = window.innerWidth;
+                    
+                    // Ορίζουμε μέγιστο ύψος και πλάτος (90% της οθόνης)
+                    const maxHeight = windowHeight * 0.9;
+                    const maxWidth = windowWidth * 0.9;
+                    
+                    // Εφαρμόζουμε τα νέα μεγέθη
+                    slideContent.style.height = Math.min(slideContent.scrollHeight, maxHeight) + 'px';
+                    slideContent.style.width = Math.min(slideContent.scrollWidth, maxWidth) + 'px';
+                }
+            }
+            
+            // Καλούμε τη συνάρτηση όταν αλλάζει το μέγεθος του παραθύρου
+            window.addEventListener('resize', adjustSlideContentSize);
+            
+            // Καλούμε τη συνάρτηση όταν αλλάζουμε slide
+            const originalGoToSlide = goToSlide;
+            goToSlide = function(n) {
+                originalGoToSlide(n);
+                setTimeout(adjustSlideContentSize, 100);
+            };
+            
+            // Καλούμε για πρώτη φορά
+            setTimeout(adjustSlideContentSize, 500);
             
             // Add swipe support for touch devices
             let touchStartX = 0;
